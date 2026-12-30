@@ -861,10 +861,16 @@
     }
 
     document.getElementById('googleLoginBtn').addEventListener('click', async () => {
-      const statusEl = document.getElementById('authStatus'); statusEl.textContent = '';
-      try { await signInWithPopup(auth, provider); } catch (err) {
-        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) await signInWithRedirect(auth, provider);
-        else statusEl.textContent = `ログイン失敗: ${err.message || err.code}`;
+      const statusEl = document.getElementById('authStatus');
+      statusEl.textContent = '';
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err?.code === 'auth/popup-blocked') {
+          statusEl.textContent = 'ポップアップがブロックされました。ブラウザの設定でポップアップを許可して再試行してください。';
+        } else {
+          statusEl.textContent = `ログイン失敗: ${err?.message || err?.code || '不明なエラー'}`;
+        }
       }
     });
     document.getElementById('logoutBtn').addEventListener('click', async () => { if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; } await signOut(auth); });
